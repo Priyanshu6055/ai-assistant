@@ -1,5 +1,5 @@
 import express from "express";
-import auth from "../../middleware/auth.middleware.js";
+import { auth } from "../../middleware/auth.middleware.js";
 import Chat from "../../models/chat.model.js";
 
 const router = express.Router();

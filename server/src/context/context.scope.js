@@ -51,6 +51,9 @@ export function determineContextScope(message = "") {
     "recommend",
     "who am",
     "for me",
+    "like", // "i like..."
+    "prefer",
+    "want",
     ...Object.values(CATEGORY_MAP).flat(), // Include all category keywords as triggers
   ];
 

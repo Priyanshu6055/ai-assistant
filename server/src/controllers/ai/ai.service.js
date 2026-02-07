@@ -20,7 +20,7 @@ ${message}
   const res = await openai.chat.completions.create({
     model: "gpt-4.1-mini",
     messages: [{ role: "user", content: prompt }],
-    temperature: 0.4
+    temperature: 0.4,
   });
 
   const answer = res.choices[0].message.content;
@@ -30,7 +30,7 @@ ${message}
     inputType,
     userMessage: message,
     aiResponse: answer,
-    usedKnowledgeKeys: knowledge.map(k => `${k.category}.${k.key}`)
+    usedKnowledgeKeys: knowledge.map((k) => `${k.category}.${k.key}`),
   });
 
   return answer;

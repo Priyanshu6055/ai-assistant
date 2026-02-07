@@ -1,3 +1,47 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  body {
+    @apply antialiased text-gray-900;
+  }
+}
+
+/* Markdown Styling */
+.prose {
+  @apply text-inherit;
+}
+
+.prose p {
+  @apply mb-2 last:mb-0;
+}
+
+.prose code {
+  @apply bg-black/5 px-1 rounded text-xs font-mono;
+}
+
+.prose pre {
+  @apply bg-black/5 p-3 rounded-lg my-2 overflow-x-auto;
+}
+
+.prose ul, .prose ol {
+  @apply ml-4 my-2;
+}
+
+.prose li {
+  @apply mb-1;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-gray-200 rounded-full hover:bg-gray-300 transition-colors;
+}

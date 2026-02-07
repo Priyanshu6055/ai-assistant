@@ -30,7 +30,7 @@ export default function VoiceInput({ onText }) {
 
     // 3️⃣ Start voice recognition
     const recognition = new SpeechRecognition();
-    recognition.lang = "en-US";
+    recognition.lang = "en-IN"; // 🇮🇳 Best for Hinglish & Indian Accents
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
 

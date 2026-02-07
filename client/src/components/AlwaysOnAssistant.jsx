@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 export default function AlwaysOnAssistant({
   enabled,
   isSpeaking,
+  isProcessing,
   onFinalCommand,
   silenceDelay = 900,
   minWords = 3, // 🔑 ignore weak phrases
@@ -40,7 +41,7 @@ export default function AlwaysOnAssistant({
     const recognition = new SpeechRecognition();
     recognition.continuous = true;
     recognition.interimResults = false;
-    recognition.lang = "en-US";
+    recognition.lang = "en-IN"; // 🇮🇳 Best for mixed Hindi-English
 
     recognition.onresult = (event) => {
       if (!enabled || isSpeaking || lockedRef.current) return;
@@ -89,9 +90,19 @@ export default function AlwaysOnAssistant({
       return;
     }
 
+    console.log("🚀 Executing command:", finalText);
     lockedRef.current = true; // 🔒 lock conversation
     stopListening();
     onFinalCommand(finalText);
+
+    // 🛡️ Fail-safe: Unlock after 60 seconds if nothing happens (e.g. backend error)
+    setTimeout(() => {
+      if (lockedRef.current) {
+        console.log("🔓 Session timeout - Force unlocking assistant after 60s");
+        lockedRef.current = false;
+        startListening();
+      }
+    }, 60000);
   };
 
   /* ---------------- STOP ---------------- */
@@ -100,7 +111,7 @@ export default function AlwaysOnAssistant({
     activeRef.current = false;
     try {
       recognitionRef.current?.stop();
-    } catch {}
+    } catch { }
     recognitionRef.current = null;
   };
 
@@ -116,25 +127,29 @@ export default function AlwaysOnAssistant({
   const startWatchdog = () => {
     watchdogRef.current = setInterval(() => {
       if (!enabled) return;
-      if (isSpeaking) return;
+      if (isSpeaking || isProcessing) return; // ⭐ Don't restart if AI is busy
       if (lockedRef.current) return;
 
       if (!activeRef.current) {
         console.log("🔁 Watchdog restarting mic");
         startListening();
       }
-    }, 1500); // 🧘 slower = calmer UX
+    }, 1000); // 🧘 faster restart
   };
 
   /* ---------------- RESUME AFTER AI ---------------- */
 
   useEffect(() => {
-    if (!isSpeaking && enabled) {
-      lockedRef.current = false; // 🔓 unlock after AI speaks
-      startListening();
+    if (!isSpeaking && enabled && !isProcessing) {
+      setTimeout(() => {
+        if (!isSpeaking && !isProcessing) {
+          lockedRef.current = false; // 🔓 unlock after AI speaks & processing done
+          startListening();
+        }
+      }, 500);
     }
     // eslint-disable-next-line
-  }, [isSpeaking]);
+  }, [isSpeaking, isProcessing]);
 
   return null;
 }

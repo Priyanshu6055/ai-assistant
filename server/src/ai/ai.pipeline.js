@@ -24,6 +24,21 @@ export async function postProcessAI({
 
   await autoTunePreferences(userId, signals);
 
+  // 🧠 Auto-Learn: Extract & Save generic facts
+  try {
+    // Lazy load to avoid circular deps if any
+    const { extractPersonalFact } = await import("../memory/memory.extractor.js");
+    const { saveToKnowledge } = await import("../memory/knowledge.saver.js"); // We need to create/use this
+
+    const fact = await extractPersonalFact(message);
+    if (fact) {
+      console.log("🧠 New Memory Discovered:", fact);
+      await saveToKnowledge(userId, fact);
+    }
+  } catch (err) {
+    console.error("Memory Pipeline Error:", err);
+  }
+
   const satisfied = inferSatisfaction(message);
   await updateKnowledgeScore(usedKnowledgeKeys, satisfied);
 }
